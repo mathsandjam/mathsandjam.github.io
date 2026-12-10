@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive mathematics visualisation">
+  <title>Interactive Mathematics</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph/distrib/jsxgraph.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: #fff;
+      color: #111;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body { padding: 2rem; }
+
+    main {
+      width: min(100%, 1200px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 600;
+    }
+
+    #content { margin-top: 2rem; }
+    .jxgbox, .plot { width: 100%; min-height: 420px; }
+    #graph {
+  width: 100%;
+  height: 600px;
+  border: 1px solid #cccccc;
+}
+
+@media (max-width: 600px) {
+  #graph {
+    height: 450px;
+  }
+}
+  </style>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.3/distrib/jsxgraphcore.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min/plotly.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jstat/dist/jstat.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjs/lib/browser/math.js"></script>
+  <script defer id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <main>
+    <!-- Change this visible heading. -->
+    <h1>Interactive Mathematics</h1>
+
+    <!-- Add controls, explanations and visualisations here. -->
+    <section id="content" aria-live="polite">
+      <div id="graph" class="jxgbox"></div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener('load', function () {
+      const libraries = {
+        JSXGraph: typeof JXG !== 'undefined',
+        Plotly: typeof Plotly !== 'undefined',
+        jStat: typeof jStat !== 'undefined',
+        mathjs: typeof math !== 'undefined',
+        MathJax: typeof MathJax !== 'undefined'
+      };
+
+      console.table(libraries);
+
+      const failed = Object.entries(libraries)
+        .filter(([, loaded]) => !loaded)
+        .map(([name]) => name);
+
+      if (failed.length) {
+        console.warn('Libraries not loaded:', failed.join(', '));
+      }
+
+      // Add activity JavaScript below this line.
+      const board = JXG.JSXGraph.initBoard("graph", {
+  boundingbox: [-6, 10, 6, -10],
+  axis: true,
+  showCopyright: false,
+  showNavigation: true
+});
+
+// Define the function.
+function f(x) {
+  return x ** 2 - 4;
+}
+
+// Draw the function.
+const curve = board.create(
+  "functiongraph",
+  [f, -6, 6],
+  {
+    strokeColor: "#1769aa",
+    strokeWidth: 3
+  }
+);
+
+// Add a draggable point on the curve.
+const point = board.create(
+  "glider",
+  [2, 0, curve],
+  {
+    name: "P",
+    size: 5,
+    fillColor: "#c62828",
+    strokeColor: "#c62828"
+  }
+);
+
+// Display the point's coordinates.
+board.create(
+  "text",
+  [
+    -5.5,
+    8.5,
+    function () {
+      return (
+        "P = (" +
+        point.X().toFixed(2) +
+        ", " +
+        point.Y().toFixed(2) +
+        ")"
+      );
+    }
+  ],
+  {
+    fontSize: 18
+  }
+);
+    });
+  </script>
+</body>
+</html>
